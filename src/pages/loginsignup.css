@@ -1,0 +1,89 @@
+.loginsignup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: 20px;
+}
+
+.loginsignup-container {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.loginsignup-container h1 {
+  font-size: 26px;
+  color: #222;
+  margin: 0;
+}
+
+.loginsignup-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loginsignup-fields input[type='text'],
+.loginsignup-fields input[type='email'],
+.loginsignup-fields input[type='password'] {
+  padding: 12px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-size: 14px;
+  outline-color: #ff4141;
+}
+
+.loginsignup-fields button {
+  padding: 12px;
+  background: #ff4141;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.loginsignup-fields button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loginsignup-error {
+  color: #c0392b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.loginsignup-toggle {
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+  margin: 0;
+}
+
+.loginsignup-toggle span {
+  color: #ff4141;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.loginsignup-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.loginsignup-agree p {
+  font-size: 12px;
+  color: #777;
+  margin: 0;
+}

@@ -1,0 +1,213 @@
+/* Collections.css */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.collections-section {
+  width: 100%;
+  background: #fefcf8;
+  padding: 3rem 1.5rem;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+.collections-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 2rem;
+  box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+  padding: 2.5rem 2rem 3rem;
+}
+
+/* Header Styles */
+.collections-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.collections-title {
+  font-size: 3rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #2c241a;
+  margin-bottom: 0.75rem;
+  font-family: inherit;
+}
+
+.collections-tagline {
+  font-size: 0.98rem;
+  color: #5f4d3c;
+  background: #faf7f2;
+  padding: 0.8rem 1.2rem;
+  border-radius: 60px;
+  width: fit-content;
+  margin: 0 auto 1.2rem auto;
+  font-weight: 400;
+  letter-spacing: -0.1px;
+  border: 0.5px solid #ece2d8;
+  max-width: 90%;
+}
+
+.collections-divider {
+  width: 70px;
+  height: 3px;
+  background: #c7ad8f;
+  margin: 1rem auto 0;
+  border-radius: 4px;
+}
+
+/* Grid Layout - 3 cards exactly like the image */
+.collections-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  margin: 2rem 0 1rem;
+}
+
+/* Individual Card */
+.category-card {
+  flex: 1;
+  min-width: 260px;
+  max-width: 320px;
+  background: #ffffff;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.2s;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
+  border: 1px solid #f1ebe3;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+  border-color: #e1d5ca;
+}
+
+/* Image Wrapper - matches .popular-item img style (250x300, object-fit cover, border-radius) */
+.card-image-wrapper {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  background: #f5efea;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+  transition: transform 0.4s ease;
+}
+
+.category-card:hover .card-image {
+  transform: scale(1.02);
+}
+
+/* Card Content */
+.card-content {
+  padding: 1.5rem 1.2rem 1.6rem;
+  text-align: left;
+}
+
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #2c241a;
+  letter-spacing: -0.2px;
+  margin-bottom: 0.5rem;
+}
+
+.card-description {
+  font-size: 0.85rem;
+  color: #7c6b5c;
+  line-height: 1.4;
+  margin-bottom: 1.2rem;
+  font-weight: 400;
+}
+
+/* Discover Link - exactly "Discover Collection>" from the image */
+.discover-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #9b7b5c;
+  text-decoration: none;
+  border-bottom: 1px solid #e2d4c8;
+  padding-bottom: 4px;
+  transition: color 0.2s, gap 0.2s;
+}
+
+.discover-link:hover {
+  color: #5f3e28;
+  gap: 10px;
+  border-bottom-color: #c4aa92;
+}
+
+.arrow-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.discover-link:hover .arrow-icon {
+  transform: translateX(3px);
+}
+
+/* Footer */
+.collections-footer {
+  text-align: center;
+  margin-top: 2.5rem;
+  font-size: 0.7rem;
+  color: #b9aa9a;
+  letter-spacing: 0.3px;
+  border-top: 1px solid #efe7df;
+  padding-top: 1.8rem;
+}
+
+/* Responsive Design */
+@media (max-width: 780px) {
+  .collections-container {
+    padding: 1.8rem 1.2rem 2rem;
+  }
+  
+  .collections-title {
+    font-size: 2.4rem;
+  }
+  
+  .collections-grid {
+    gap: 1.5rem;
+  }
+  
+  .card-title {
+    font-size: 1.3rem;
+  }
+  
+  .collections-tagline {
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .collections-section {
+    padding: 1.5rem 1rem;
+  }
+  
+  .category-card {
+    max-width: 100%;
+    min-width: 260px;
+  }
+  
+  .card-image-wrapper {
+    height: 280px;
+  }
+}

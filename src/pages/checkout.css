@@ -1,0 +1,153 @@
+.checkout-page {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.checkout-title {
+  font-size: 26px;
+  margin-bottom: 24px;
+  color: #222;
+}
+
+.checkout-empty-msg {
+  text-align: center;
+  margin-top: 60px;
+  color: #666;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 32px;
+}
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.checkout-form h2 {
+  font-size: 16px;
+  margin: 10px 0 4px;
+  color: #222;
+}
+
+.checkout-form input[type='text'],
+.checkout-form input[type='tel'] {
+  padding: 12px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.checkout-payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: #444;
+}
+
+.checkout-payment-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkout-error {
+  color: #c0392b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.checkout-place-btn {
+  margin-top: 8px;
+  padding: 13px;
+  background: #ff4141;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkout-place-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.checkout-summary {
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 24px;
+  height: fit-content;
+}
+
+.checkout-summary h2 {
+  font-size: 16px;
+  margin: 0 0 16px;
+  color: #222;
+}
+
+.checkout-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.checkout-summary-item img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.checkout-summary-item-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  font-size: 13px;
+  color: #333;
+}
+
+.checkout-summary-item-qty {
+  color: #888;
+  font-size: 12px;
+}
+
+.checkout-summary-item-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.checkout-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #555;
+  padding: 8px 0;
+}
+
+.checkout-summary-total {
+  border-top: 1px solid #eee;
+  margin-top: 6px;
+  padding-top: 12px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #222;
+}
+
+@media (max-width: 700px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}

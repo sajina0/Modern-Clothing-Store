@@ -1,0 +1,156 @@
+.order-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.order-title {
+  font-size: clamp(1.75rem, 2vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.order-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(61, 123, 253, 0.12);
+  color: #3d7bfd;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.order-card {
+  border: 1px solid #e6e9ef;
+  border-radius: 22px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+  background: #ffffff;
+}
+
+.order-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.order-row:last-child {
+  margin-bottom: 0;
+}
+
+.order-label {
+  font-size: 0.95rem;
+  color: #6c757d;
+  min-width: 130px;
+}
+
+.order-value {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.order-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.order-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #f1f3f7;
+  border-radius: 18px;
+  background: #fafbfe;
+}
+
+.order-item-image {
+  width: 80px;
+  min-width: 80px;
+  height: 80px;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+.order-item-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.order-item-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.order-item-meta {
+  color: #6c757d;
+  font-size: 0.92rem;
+}
+
+.order-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #e9edf3;
+}
+
+.order-summary-item {
+  flex: 1 1 260px;
+}
+
+.order-summary-label {
+  color: #6c757d;
+  font-size: 0.95rem;
+}
+
+.order-summary-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .order-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .order-row {
+    grid-template-columns: 1fr;
+  }
+
+  .order-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .order-item-details {
+    align-items: center;
+  }
+
+  .order-summary {
+    flex-direction: column;
+  }
+}
