@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -12,12 +12,14 @@ const AdminUsers = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const res = await fetch(`${API_BASE}/users`, {
+        const res = await fetch(`${API_BASE}/admin/users`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (!res.ok) throw new Error('Failed to load users');
         const data = await res.json();
-        setUsers(Array.isArray(data) ? data : data.users || []);
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Failed to load users');
+        }
+        setUsers(data.data || []);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -48,10 +50,10 @@ const AdminUsers = () => {
           </thead>
           <tbody>
             {users.map((u) => (
-              <tr key={u._id}>
+              <tr key={u.id}>
                 <td>{u.name}</td>
                 <td>{u.email}</td>
-                <td>{u.isAdmin ? 'Admin' : 'Customer'}</td>
+                <td>{u.role === 'admin' ? 'Admin' : 'Customer'}</td>
                 <td>
                   {u.createdAt
                     ? new Date(u.createdAt).toLocaleDateString('en-US', {

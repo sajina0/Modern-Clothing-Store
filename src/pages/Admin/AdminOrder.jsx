@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-const STATUS_OPTIONS = ['Pending', 'Shipped', 'Delivered', 'Cancelled'];
+const STATUS_OPTIONS = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -14,12 +14,13 @@ const AdminOrders = () => {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/orders/all`, {
+      // Admin order listing lives under /admin/orders, not /orders/all
+      const res = await fetch(`${API_BASE}/admin/orders`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to load orders');
       const data = await res.json();
-      setOrders(Array.isArray(data) ? data : data.orders || []);
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to load orders');
+      setOrders(data.data || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,9 +43,10 @@ const AdminOrders = () => {
         },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) throw new Error('Failed to update status');
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update status');
       setOrders((prev) =>
-        prev.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o))
+        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
       );
     } catch (err) {
       setError(err.message);
@@ -75,22 +77,24 @@ const AdminOrders = () => {
           </thead>
           <tbody>
             {orders.map((order) => (
-              <tr key={order._id}>
-                <td className="admin-order-id">{order._id}</td>
-                <td>{order.shippingInfo?.fullName || order.user?.name || '—'}</td>
+              <tr key={order.id}>
+                <td className="admin-order-id">#{order.id}</td>
+                <td>{order.customerName || order.customerEmail || `User #${order.userId}`}</td>
                 <td>
-                  {order.items?.map((i) => `${i.name} ×${i.quantity}`).join(', ')}
+                  {Array.isArray(order.items) && order.items.length > 0
+                    ? order.items.map((i) => `Product #${i.productId} ×${i.quantity}`).join(', ')
+                    : '—'}
                 </td>
-                <td>Rs. {order.totalAmount?.toLocaleString('en-IN')}</td>
+                <td>Rs. {Number(order.total || 0).toLocaleString('en-IN')}</td>
                 <td>
                   <select
-                    value={order.status || 'Pending'}
-                    onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                    disabled={updatingId === order._id}
+                    value={order.status || 'pending'}
+                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                    disabled={updatingId === order.id}
                   >
                     {STATUS_OPTIONS.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {s.charAt(0).toUpperCase() + s.slice(1)}
                       </option>
                     ))}
                   </select>

@@ -1,17 +1,27 @@
 import React, { useEffect, useState } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const BACKEND_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
 
 const emptyForm = {
   name: '',
-  category: 'Sarees',
+  category_id: '',
   price: '',
-  old_price: '',
+  comparePrice: '',
+  description: '',
+  stock: '',
   image: null,
+};
+
+const resolveImageUrl = (product) => {
+  const first = product.images && product.images[0];
+  if (!first || !first.url) return '';
+  return first.url.startsWith('http') ? first.url : `${BACKEND_ORIGIN}${first.url}`;
 };
 
 const AdminProducts = () => {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [form, setForm] = useState(emptyForm);
@@ -24,10 +34,10 @@ const AdminProducts = () => {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/products`);
+      const res = await fetch(`${API_BASE}/products?limit=100`);
       if (!res.ok) throw new Error('Failed to load products');
       const data = await res.json();
-      setProducts(Array.isArray(data) ? data : data.products || []);
+      setProducts(data.data || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -35,7 +45,23 @@ const AdminProducts = () => {
     }
   };
 
+  const fetchCategories = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/categories`);
+      if (!res.ok) throw new Error('Failed to load categories');
+      const data = await res.json();
+      const list = data.data || data.categories || [];
+      setCategories(list);
+      if (list.length > 0) {
+        setForm((prev) => ({ ...prev, category_id: prev.category_id || list[0].id }));
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   useEffect(() => {
+    fetchCategories();
     fetchProducts();
   }, []);
 
@@ -49,7 +75,7 @@ const AdminProducts = () => {
   };
 
   const resetForm = () => {
-    setForm(emptyForm);
+    setForm({ ...emptyForm, category_id: categories[0]?.id || '' });
     setEditingId(null);
   };
 
@@ -60,10 +86,13 @@ const AdminProducts = () => {
 
     const fd = new FormData();
     fd.append('name', form.name);
-    fd.append('category', form.category);
+    fd.append('category', form.category_id);
     fd.append('price', form.price);
-    fd.append('old_price', form.old_price || form.price);
-    if (form.image) fd.append('image', form.image);
+    if (form.comparePrice) fd.append('comparePrice', form.comparePrice);
+    fd.append('description', form.description || '');
+    fd.append('stock', form.stock || 0);
+    // Field name must be "images" to match uploadMultiple on the backend
+    if (form.image) fd.append('images', form.image);
 
     try {
       const url = editingId
@@ -92,12 +121,14 @@ const AdminProducts = () => {
   };
 
   const handleEdit = (product) => {
-    setEditingId(product._id || product.id);
+    setEditingId(product.id);
     setForm({
       name: product.name || '',
-      category: product.category || 'Sarees',
-      price: product.new_price || product.price || '',
-      old_price: product.old_price || '',
+      category_id: product.category?.id || categories[0]?.id || '',
+      price: product.price || '',
+      comparePrice: product.comparePrice || '',
+      description: product.description || '',
+      stock: product.stock ?? '',
       image: null,
     });
   };
@@ -130,10 +161,12 @@ const AdminProducts = () => {
             onChange={handleChange}
             required
           />
-          <select name="category" value={form.category} onChange={handleChange}>
-            <option value="Sarees">Sarees</option>
-            <option value="Kurtas">Kurtas</option>
-            <option value="Weddings">Weddings</option>
+          <select name="category_id" value={form.category_id} onChange={handleChange} required>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
           </select>
         </div>
         <div className="admin-form-row">
@@ -148,11 +181,29 @@ const AdminProducts = () => {
           />
           <input
             type="number"
-            name="old_price"
-            placeholder="Old price (optional)"
-            value={form.old_price}
+            name="comparePrice"
+            placeholder="Compare-at price (optional)"
+            value={form.comparePrice}
             onChange={handleChange}
             min="0"
+          />
+        </div>
+        <div className="admin-form-row">
+          <input
+            type="text"
+            name="description"
+            placeholder="Short description"
+            value={form.description}
+            onChange={handleChange}
+          />
+          <input
+            type="number"
+            name="stock"
+            placeholder="Stock quantity"
+            value={form.stock}
+            onChange={handleChange}
+            min="0"
+            required
           />
         </div>
         <div className="admin-form-row">
@@ -183,25 +234,27 @@ const AdminProducts = () => {
               <th>Name</th>
               <th>Category</th>
               <th>Price</th>
+              <th>Stock</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {products.map((p) => (
-              <tr key={p._id || p.id}>
+              <tr key={p.id}>
                 <td>
-                  <img src={p.image} alt={p.name} className="admin-table-img" />
+                  <img src={resolveImageUrl(p)} alt={p.name} className="admin-table-img" />
                 </td>
                 <td>{p.name}</td>
-                <td>{p.category}</td>
-                <td>Rs. {(p.new_price || p.price)?.toLocaleString('en-IN')}</td>
+                <td>{p.category?.name || '-'}</td>
+                <td>Rs. {Number(p.price || 0).toLocaleString('en-IN')}</td>
+                <td>{p.stock ?? 0}</td>
                 <td>
                   <button className="admin-edit-btn" onClick={() => handleEdit(p)}>
                     Edit
                   </button>
                   <button
                     className="admin-delete-btn"
-                    onClick={() => handleDelete(p._id || p.id)}
+                    onClick={() => handleDelete(p.id)}
                   >
                     Delete
                   </button>
