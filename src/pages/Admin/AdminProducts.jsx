@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 const BACKEND_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
 
+const DRAFT_KEY = 'admin_product_draft';
+
 const emptyForm = {
   name: '',
   category_id: '',
@@ -13,6 +15,31 @@ const emptyForm = {
   image: null,
 };
 
+// Note: File objects (the selected image) can't be saved to localStorage,
+// so the draft only ever stores the text fields + which product (if any) is being edited.
+const loadDraft = () => {
+  try {
+    const saved = localStorage.getItem(DRAFT_KEY);
+    if (!saved) return null;
+    return JSON.parse(saved);
+  } catch {
+    return null;
+  }
+};
+
+const saveDraft = (form, editingId) => {
+  try {
+    const { image, ...rest } = form;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: rest, editingId }));
+  } catch {
+    // localStorage can fail (private browsing, quota) — draft saving is a nice-to-have, so ignore errors
+  }
+};
+
+const clearDraft = () => {
+  localStorage.removeItem(DRAFT_KEY);
+};
+
 const resolveImageUrl = (product) => {
   const first = product.images && product.images[0];
   if (!first || !first.url) return '';
@@ -20,13 +47,16 @@ const resolveImageUrl = (product) => {
 };
 
 const AdminProducts = () => {
+  const draft = loadDraft();
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(() => (draft ? { ...emptyForm, ...draft.form } : emptyForm));
+  const [editingId, setEditingId] = useState(() => draft?.editingId ?? null);
   const [submitting, setSubmitting] = useState(false);
+  const [draftRestored] = useState(() => !!draft);
 
   const token = localStorage.getItem('token');
   const authHeader = { Authorization: `Bearer ${token}` };
@@ -65,6 +95,24 @@ const AdminProducts = () => {
     fetchProducts();
   }, []);
 
+  // Persist the draft any time the text fields or edit target change (image excluded — see loadDraft)
+  useEffect(() => {
+    const isBlank =
+      !editingId &&
+      !form.name &&
+      !form.category_id &&
+      !form.price &&
+      !form.comparePrice &&
+      !form.description &&
+      !form.stock;
+
+    if (isBlank) {
+      clearDraft();
+    } else {
+      saveDraft(form, editingId);
+    }
+  }, [form, editingId]);
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     if (name === 'image') {
@@ -77,6 +125,7 @@ const AdminProducts = () => {
   const resetForm = () => {
     setForm({ ...emptyForm, category_id: categories[0]?.id || '' });
     setEditingId(null);
+    clearDraft();
   };
 
   const handleSubmit = async (e) => {
@@ -150,8 +199,7 @@ const AdminProducts = () => {
   return (
     <div className="admin-section">
       <h1 className="admin-section-title">Products</h1>
-
-      <form className="admin-form" onSubmit={handleSubmit}>
+    <form className="admin-form" onSubmit={handleSubmit}>
         <div className="admin-form-row">
           <input
             type="text"

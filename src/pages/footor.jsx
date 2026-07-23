@@ -59,8 +59,6 @@ const Footer = () => {
                     <div className="footer-links">
                         <h4 className="links-title">SUPPORT</h4>
                         <ul>
-                            <li><a href="#">Shipping & Returns</a></li>
-                            <li><a href="#">Fabric Care Guide</a></li>
                             <li><a href="#">Size Guide</a></li>
                             <li><a href="#">Contact Us</a></li>
                         </ul>
@@ -71,7 +69,7 @@ const Footer = () => {
                         <h4 className="links-title">OUR STORE</h4>
                         <p className="store-address">
                             Kalash Creation Collection<br />
-                            Dhobighat . Lalitpur<br />
+                            Dhobighat,Lalitpur<br />
                             Nepal
                         </p>
                         <p className="store-hours">

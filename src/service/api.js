@@ -31,14 +31,6 @@ export const productAPI = {
   getRecommendations: (id) => api.get(`/products/${id}/recommendations`),
 };
 
-// Outfit APIs
-export const outfitAPI = {
-  getCompleteTheLook: (productId) => 
-    api.get(`/outfits/complete-the-look${productId ? `?productId=${productId}` : ''}`),
-  create: (data) => api.post('/outfits', data),
-  getById: (id) => api.get(`/outfits/${id}`),
-};
-
 // Order APIs
 export const orderAPI = {
   create: (data) => api.post('/orders', data),

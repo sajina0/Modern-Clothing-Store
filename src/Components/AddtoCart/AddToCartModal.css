@@ -1,0 +1,185 @@
+.atc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.atc-modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 480px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  animation: atc-pop-in 0.2s ease;
+}
+
+@keyframes atc-pop-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.atc-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #888;
+  line-height: 1;
+}
+
+.atc-modal-close:hover {
+  color: #333;
+}
+
+.atc-modal-confirm {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.atc-modal-confirm-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #198754;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.atc-modal-confirm-title {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 4px 0 10px;
+}
+
+.atc-modal-product {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.atc-modal-product img {
+  width: 60px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.atc-modal-product-name {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.atc-modal-product-price {
+  font-size: 14px;
+  color: #555;
+  margin: 4px 0 0;
+}
+
+.atc-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.atc-modal-continue {
+  flex: 1;
+  padding: 10px 0;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.atc-modal-viewcart {
+  flex: 1;
+  padding: 10px 0;
+  background: #ff4141;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.atc-modal-complete-look {
+  border-top: 1px solid #eee;
+  padding-top: 18px;
+}
+
+.atc-modal-complete-look h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.atc-modal-suggestions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.atc-suggestion-card {
+  text-align: center;
+}
+
+.atc-suggestion-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.atc-suggestion-name {
+  font-size: 12px;
+  margin: 6px 0 2px;
+  color: #333;
+}
+
+.atc-suggestion-price {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.atc-suggestion-add-btn {
+  width: 100%;
+  padding: 5px 0;
+  font-size: 11px;
+  background: #fff;
+  border: 1px solid #ff4141;
+  color: #ff4141;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.atc-suggestion-add-btn:hover {
+  background: #ff4141;
+  color: #fff;
+}

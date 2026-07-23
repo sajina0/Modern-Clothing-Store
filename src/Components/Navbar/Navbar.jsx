@@ -86,7 +86,8 @@ const Navbar = () => {
             <div className="nav-login-cart">
                 {user ? (
                     <div className="nav-user-menu">
-                        <Link to='/orders'>
+                    
+                        <Link to='/account'>
                             <button className="login-btn">Hi, {user.name?.split(' ')[0] || 'Account'}</button>
                         </Link>
                         <button className="logout-btn" onClick={handleLogout}>

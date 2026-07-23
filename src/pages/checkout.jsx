@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useShop } from '../Context/ShopContext';
 import './Checkout.css';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
 const Checkout = () => {
   const { all_product, cartItems } = useShop();
@@ -22,7 +22,7 @@ const Checkout = () => {
     phone: '',
     address: '',
     city: '',
-    paymentMethod: 'COD',
+    paymentMethod: 'cash_on_delivery',
   });
   const [error, setError] = useState('');
   const [placing, setPlacing] = useState(false);
@@ -49,24 +49,17 @@ const Checkout = () => {
     setPlacing(true);
 
     const orderPayload = {
-      items: cartProducts.map((p) => ({
-        productId: p.id,
-        name: p.name,
-        price: p.new_price,
-        quantity: cartItems[p.id],
-        image: p.image,
-      })),
-      shippingInfo: {
-        fullName: form.fullName,
-        phone: form.phone,
-        address: form.address,
+      shippingAddress: {
+        street: form.address,
         city: form.city,
+        phone: form.phone,
+        fullName: form.fullName,
       },
       paymentMethod: form.paymentMethod,
-      totalAmount: total,
     };
 
     try {
+      // Step 1: Create the order (status: pending, unpaid)
       const res = await fetch(`${API_BASE}/orders`, {
         method: 'POST',
         headers: {
@@ -82,7 +75,72 @@ const Checkout = () => {
         throw new Error(data.message || 'Failed to place order');
       }
 
-      navigate('/orders', { state: { justPlacedOrderId: data._id || data.order?._id } });
+      const order = data.data;
+
+      // Step 2: If paying with Khalti, redirect to the gateway
+      if (form.paymentMethod === 'khalti') {
+        const khaltiRes = await fetch(`${API_BASE}/payment/khalti/initiate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ orderId: order.id }),
+        });
+
+        const khaltiData = await khaltiRes.json();
+
+        if (!khaltiRes.ok) {
+          throw new Error(khaltiData.message || 'Failed to start Khalti payment');
+        }
+
+        // Remember which order we're paying for, so the callback page knows
+        sessionStorage.setItem('pendingKhaltiOrderId', order.id);
+        window.location.href = khaltiData.paymentUrl;
+        return;
+      }
+
+      // Step 2b: If paying with eSewa, build and auto-submit a signed HTML form
+      if (form.paymentMethod === 'esewa') {
+        const esewaRes = await fetch(`${API_BASE}/payment/esewa/initiate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ orderId: order.id }),
+        });
+
+        const esewaData = await esewaRes.json();
+
+        if (!esewaRes.ok) {
+          throw new Error(esewaData.message || 'Failed to start eSewa payment');
+        }
+
+        // Remember order id + transaction uuid so the callback page can verify
+        sessionStorage.setItem('pendingEsewaOrderId', order.id);
+        sessionStorage.setItem('pendingEsewaTransactionUuid', esewaData.fields.transaction_uuid);
+
+        // eSewa requires an actual HTML form POST, not a fetch redirect
+        const esewaForm = document.createElement('form');
+        esewaForm.method = 'POST';
+        esewaForm.action = esewaData.formUrl;
+
+        Object.entries(esewaData.fields).forEach(([key, value]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = value;
+          esewaForm.appendChild(input);
+        });
+
+        document.body.appendChild(esewaForm);
+        esewaForm.submit();
+        return;
+      }
+
+      // COD or other methods — order placed, go straight to account/orders
+      navigate('/account', { state: { justPlacedOrderId: order.id } });
     } catch (err) {
       setError(err.message || 'Something went wrong while placing your order.');
     } finally {
@@ -146,8 +204,8 @@ const Checkout = () => {
               <input
                 type="radio"
                 name="paymentMethod"
-                value="COD"
-                checked={form.paymentMethod === 'COD'}
+                value="cash_on_delivery"
+                checked={form.paymentMethod === 'cash_on_delivery'}
                 onChange={handleChange}
               />
               Cash on Delivery
@@ -156,8 +214,8 @@ const Checkout = () => {
               <input
                 type="radio"
                 name="paymentMethod"
-                value="eSewa"
-                checked={form.paymentMethod === 'eSewa'}
+                value="esewa"
+                checked={form.paymentMethod === 'esewa'}
                 onChange={handleChange}
               />
               eSewa
@@ -166,8 +224,8 @@ const Checkout = () => {
               <input
                 type="radio"
                 name="paymentMethod"
-                value="Khalti"
-                checked={form.paymentMethod === 'Khalti'}
+                value="khalti"
+                checked={form.paymentMethod === 'khalti'}
                 onChange={handleChange}
               />
               Khalti

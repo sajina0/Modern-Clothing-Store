@@ -4,7 +4,7 @@ import { useShop } from '../Context/ShopContext';
 import './Cart.css';
 
 const Cart = () => {
-  const { all_product, cartItems, addToCart, removeFromCart } = useShop();
+  const { all_product, cartItems, addToCart, removeFromCart, removeCartLine, cart } = useShop();
   const navigate = useNavigate();
 
   const cartProducts = all_product.filter((p) => cartItems[p.id] > 0);
@@ -17,6 +17,11 @@ const Cart = () => {
   const handleCheckout = () => {
     if (cartProducts.length === 0) return;
     navigate('/checkout');
+  };
+
+  const handleFullRemove = (productId) => {
+    const line = cart.find((item) => item.product.id === productId);
+    if (line) removeCartLine(line.id);
   };
 
   if (cartProducts.length === 0) {
@@ -61,9 +66,7 @@ const Cart = () => {
             </span>
             <button
               className="cart-remove-btn"
-              onClick={() => {
-                for (let i = 0; i < cartItems[product.id]; i++) removeFromCart(product.id);
-              }}
+              onClick={() => handleFullRemove(product.id)}
               aria-label="Remove item"
             >
               ×
