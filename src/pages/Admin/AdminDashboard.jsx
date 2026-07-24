@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AdminOverview from './AdminOverview';
 import AdminProducts from './AdminProducts';
 import AdminOrders from './AdminOrder';
 import AdminUsers from './AdminUsers';
 import './Admin.css';
 
 const TABS = [
+  { key: 'dashboard', label: 'Dashboard' },
   { key: 'products', label: 'Products' },
   { key: 'orders', label: 'Orders' },
   { key: 'users', label: 'Users' },
 ];
 
 const AdminDashboard = () => {
-  const [activeTab, setActiveTab] = useState('products');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const navigate = useNavigate();
 
   return (
@@ -36,6 +38,7 @@ const AdminDashboard = () => {
       </aside>
 
       <main className="admin-main">
+        {activeTab === 'dashboard' && <AdminOverview onNavigate={setActiveTab} />}
         {activeTab === 'products' && <AdminProducts />}
         {activeTab === 'orders' && <AdminOrders />}
         {activeTab === 'users' && <AdminUsers />}
