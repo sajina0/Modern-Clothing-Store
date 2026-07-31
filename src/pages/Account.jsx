@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import './Account.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
@@ -16,8 +16,10 @@ const statusColors = {
 const Account = () => {
   const token = localStorage.getItem('token');
   const authHeader = { Authorization: `Bearer ${token}` };
+  const location = useLocation();
+  const justPlacedOrderId = location.state?.justPlacedOrderId;
 
-  const [activeTab, setActiveTab] = useState('profile');
+  const [activeTab, setActiveTab] = useState(justPlacedOrderId ? 'orders' : 'profile');
 
   // Profile state
   const [profile, setProfile] = useState(null);
@@ -207,6 +209,11 @@ const Account = () => {
 
       {activeTab === 'orders' && (
         <div className="account-section">
+          {justPlacedOrderId && !ordersLoading && !ordersError && (
+            <p className="account-success">
+              Order #{justPlacedOrderId} placed successfully! 🎉
+            </p>
+          )}
           {ordersLoading ? (
             <p>Loading orders...</p>
           ) : ordersError ? (
@@ -216,7 +223,10 @@ const Account = () => {
           ) : (
             <div className="order-list">
               {orders.map((order) => (
-                <div className="order-card" key={order.id}>
+                <div
+                  className={`order-card${Number(order.id) === Number(justPlacedOrderId) ? ' order-card-highlight' : ''}`}
+                  key={order.id}
+                >
                   <div className="order-card-header">
                     <span className="order-id">Order #{order.id}</span>
                     <span

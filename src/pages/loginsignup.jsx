@@ -1,6 +1,8 @@
 // LoginSignup.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useShop } from '../Context/ShopContext';
+import MapAddressPicker from '../Components/MapAddressPicker/MapAddressPicker';
 import './LoginSignup.css';
 
 // Make sure this line is correct
@@ -8,15 +10,20 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const LoginSignup = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { mergeGuestCart } = useShop();
   const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
+    phone: '',
+    address: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showMapPicker, setShowMapPicker] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +38,13 @@ const LoginSignup = () => {
     const endpoint = isLogin ? 'login' : 'register';
     const payload = isLogin
       ? { email: formData.email, password: formData.password }
-      : { name: formData.name, email: formData.email, password: formData.password };
+      : {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          address: formData.address,
+        };
 
     // Log the request for debugging
     const url = `${API_BASE}/auth/${endpoint}`;
@@ -60,9 +73,17 @@ const LoginSignup = () => {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
 
-      // Redirect based on role
+      // Push any items added to the cart while logged out into the real
+      // backend cart before we navigate away.
+      await mergeGuestCart();
+
+      // Redirect based on role, or back to wherever the user came from
+      // (e.g. a product page that sent them here to log in)
+      const from = location.state?.from;
       if (data.user.role === 'admin') {
         navigate('/admin');
+      } else if (from) {
+        navigate(from);
       } else {
         navigate('/');
       }
@@ -86,6 +107,16 @@ const LoginSignup = () => {
               name="name"
               placeholder="Your name"
               value={formData.name}
+              onChange={handleChange}
+              required
+            />
+          )}
+          {!isLogin && (
+            <input
+              type="tel"
+              name="phone"
+              placeholder="Phone number"
+              value={formData.phone}
               onChange={handleChange}
               required
             />
@@ -126,6 +157,33 @@ const LoginSignup = () => {
               {showPassword ? 'Hide' : 'Show'}
             </span>
           </div>
+
+          {!isLogin && (
+            <div className="address-field-wrapper">
+              <input
+                type="text"
+                name="address"
+                placeholder="Address"
+                value={formData.address}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className="map-pick-btn"
+                onClick={() => setShowMapPicker(true)}
+              >
+                📍 Choose on map
+              </button>
+            </div>
+          )}
+
+          <MapAddressPicker
+            open={showMapPicker}
+            onClose={() => setShowMapPicker(false)}
+            onConfirm={(label) => setFormData((prev) => ({ ...prev, address: label }))}
+            initialQuery={formData.address}
+          />
 
           {error && <p className="loginsignup-error" style={{ color: 'red' }}>{error}</p>}
 

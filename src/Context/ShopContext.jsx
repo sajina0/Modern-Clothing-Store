@@ -4,14 +4,34 @@ import React, { createContext, useState, useContext, useEffect, useCallback } fr
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 const BACKEND_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
 const DEFAULT_SIZE = 'Free Size';
+const GUEST_CART_KEY = 'guestCart';
 
 export const ShopContext = createContext({
   all_product: [],
 });
 
+// ---- guest cart (localStorage) helpers ----
+const readGuestCart = () => {
+  try {
+    const raw = localStorage.getItem(GUEST_CART_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (err) {
+    console.error('Error reading guest cart:', err);
+    return [];
+  }
+};
+
+const writeGuestCart = (items) => {
+  localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
+};
+
+const clearGuestCart = () => {
+  localStorage.removeItem(GUEST_CART_KEY);
+};
+
 const ShopContextProvider = ({ children }) => {
   const [all_product, setAllProduct] = useState([]);
-  const [cart, setCart] = useState([]); // raw backend cart items
+  const [cart, setCart] = useState([]); // raw backend cart items, or guest cart items when logged out
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -64,7 +84,7 @@ const ShopContextProvider = ({ children }) => {
 
   const fetchCart = useCallback(async () => {
     if (!getToken()) {
-      setCart([]);
+      setCart(readGuestCart());
       return;
     }
     try {
@@ -78,17 +98,77 @@ const ShopContextProvider = ({ children }) => {
     }
   }, []);
 
+  // Push any guest cart items (added while logged out) into the backend cart,
+  // then clear the guest cart and load the real cart. Safe to call with an
+  // empty guest cart too (it just falls back to a normal fetch).
+  const mergeGuestCart = useCallback(async () => {
+    const guestItems = readGuestCart();
+
+    if (guestItems.length === 0) {
+      await fetchCart();
+      return { success: true };
+    }
+
+    try {
+      for (const item of guestItems) {
+        await fetch(`${API_BASE}/cart/add`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            productId: item.product.id,
+            size: item.size,
+            color: item.color,
+            quantity: item.quantity,
+          }),
+        });
+      }
+      return { success: true };
+    } catch (err) {
+      console.error('mergeGuestCart error:', err);
+      setError(err.message);
+      return { success: false, message: err.message };
+    } finally {
+      clearGuestCart();
+      await fetchCart();
+    }
+  }, [fetchCart]);
+
   useEffect(() => {
     fetchProducts();
     fetchCart();
   }, [fetchCart]);
 
-  // Add one unit of a product to the cart (creates it server-side, or increments quantity)
+  // Add one unit of a product to the cart (creates it server-side, or increments quantity).
+  // Works for guests too: stores/updates the item in localStorage instead of hitting the API.
   const addToCart = async (productId, size = DEFAULT_SIZE, color = null) => {
     if (!getToken()) {
-      setError('Please log in to add items to your cart.');
-      return { success: false, message: 'Not logged in' };
+      const guestItems = readGuestCart();
+      const existingIndex = guestItems.findIndex(
+        (item) => item.product.id === productId && item.size === size && item.color === color
+      );
+
+      if (existingIndex >= 0) {
+        const newQuantity = guestItems[existingIndex].quantity + 1;
+        if (newQuantity > 10) {
+          setError('Maximum quantity per product is 10');
+          return { success: false, message: 'Maximum quantity per product is 10' };
+        }
+        guestItems[existingIndex] = { ...guestItems[existingIndex], quantity: newQuantity };
+      } else {
+        guestItems.push({
+          id: `guest-${productId}-${size}-${color || 'default'}`,
+          product: { id: productId },
+          size,
+          color,
+          quantity: 1,
+        });
+      }
+
+      writeGuestCart(guestItems);
+      setCart(guestItems);
+      return { success: true };
     }
+
     try {
       const res = await fetch(`${API_BASE}/cart/add`, {
         method: 'POST',
@@ -110,6 +190,24 @@ const ShopContextProvider = ({ children }) => {
 
   // Decrease quantity by 1 (matching the old dict-based behavior), removing the row at 0
   const removeFromCart = async (productId) => {
+    if (!getToken()) {
+      const guestItems = readGuestCart();
+      const existingIndex = guestItems.findIndex((item) => item.product.id === productId);
+      if (existingIndex < 0) return;
+
+      if (guestItems[existingIndex].quantity <= 1) {
+        guestItems.splice(existingIndex, 1);
+      } else {
+        guestItems[existingIndex] = {
+          ...guestItems[existingIndex],
+          quantity: guestItems[existingIndex].quantity - 1,
+        };
+      }
+      writeGuestCart(guestItems);
+      setCart([...guestItems]);
+      return;
+    }
+
     const existing = cart.find((item) => item.product.id === productId);
     if (!existing) return;
 
@@ -138,6 +236,13 @@ const ShopContextProvider = ({ children }) => {
 
   // Remove an entire line item regardless of quantity
   const removeCartLine = async (cartItemId) => {
+    if (!getToken()) {
+      const guestItems = readGuestCart().filter((item) => item.id !== cartItemId);
+      writeGuestCart(guestItems);
+      setCart(guestItems);
+      return;
+    }
+
     try {
       const res = await fetch(`${API_BASE}/cart/${cartItemId}`, {
         method: 'DELETE',
@@ -164,6 +269,7 @@ const ShopContextProvider = ({ children }) => {
     removeCartLine,
     getTotalCartItems,
     refreshCart: fetchCart,
+    mergeGuestCart,
     loading,
     error,
   };

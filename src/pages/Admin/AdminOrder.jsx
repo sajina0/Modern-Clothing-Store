@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 const STATUS_OPTIONS = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 const AdminOrders = () => {
@@ -8,6 +8,7 @@ const AdminOrders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
+  const [rowErrors, setRowErrors] = useState({});
 
   const token = localStorage.getItem('token');
 
@@ -34,6 +35,7 @@ const AdminOrders = () => {
 
   const handleStatusChange = async (orderId, newStatus) => {
     setUpdatingId(orderId);
+    setRowErrors((prev) => ({ ...prev, [orderId]: null }));
     try {
       const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
         method: 'PUT',
@@ -44,12 +46,21 @@ const AdminOrders = () => {
         body: JSON.stringify({ status: newStatus }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update status');
+
+      if (!res.ok || !data.success) {
+        // Surface the real server response so we're not guessing why it failed.
+        console.error(`Status update failed for order #${orderId}:`, res.status, data);
+        throw new Error(data.message ? `${data.message} (HTTP ${res.status})` : `Request failed (HTTP ${res.status})`);
+      }
+
       setOrders((prev) =>
         prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
       );
     } catch (err) {
-      setError(err.message);
+      setRowErrors((prev) => ({
+        ...prev,
+        [orderId]: err.message || 'Something went wrong updating this order.',
+      }));
     } finally {
       setUpdatingId(null);
     }
@@ -98,6 +109,11 @@ const AdminOrders = () => {
                       </option>
                     ))}
                   </select>
+                  {rowErrors[order.id] && (
+                    <p style={{ color: 'red', fontSize: '12px', margin: '4px 0 0' }}>
+                      {rowErrors[order.id]}
+                    </p>
+                  )}
                 </td>
               </tr>
             ))}

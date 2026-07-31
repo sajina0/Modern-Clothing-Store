@@ -1,12 +1,11 @@
 import React, { useContext, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ShopContext } from '../Context/ShopContext';
 import AddToCartModal from '../Components/AddtoCart/AddToCartModal';
 import './Product.css';
 
 const Product = () => {
   const { productId } = useParams();
-  const navigate = useNavigate();
   const { all_product, addToCart } = useContext(ShopContext);
   const [cartError, setCartError] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -20,12 +19,8 @@ const Product = () => {
   const handleAddToCart = async () => {
     setCartError('');
 
-    // Guests get sent straight to login instead of a silent failure
-    if (!localStorage.getItem('token')) {
-      navigate('/login', { state: { from: `/product/${product.id}` } });
-      return;
-    }
-
+    // Works for guests too now: addToCart stores the item locally when
+    // there's no token, and it gets merged into the real cart on login.
     const result = await addToCart(product.id);
     if (!result.success) {
       setCartError(result.message || 'Could not add to cart');

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useShop } from '../Context/ShopContext';
-import './Checkout.css';
+import './checkout.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
@@ -199,37 +199,29 @@ const Checkout = () => {
           />
 
           <h2>Payment Method</h2>
+
           <div className="checkout-payment-options">
-            <label>
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="cash_on_delivery"
-                checked={form.paymentMethod === 'cash_on_delivery'}
-                onChange={handleChange}
-              />
-              Cash on Delivery
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="esewa"
-                checked={form.paymentMethod === 'esewa'}
-                onChange={handleChange}
-              />
-              eSewa
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="khalti"
-                checked={form.paymentMethod === 'khalti'}
-                onChange={handleChange}
-              />
-              Khalti
-            </label>
+          <label>
+          <input
+             type="radio"
+             name="paymentMethod"
+             value="cash_on_delivery"
+             checked={form.paymentMethod === 'cash_on_delivery'}
+             onChange={handleChange}
+            />
+            Cash on Delivery
+          </label>
+
+           <label>
+           <input
+           type="radio"
+           name="paymentMethod"
+           value="khalti"
+           checked={form.paymentMethod === 'khalti'}
+           onChange={handleChange}
+           />
+           Khalti
+          </label>
           </div>
 
           {error && <p className="checkout-error">{error}</p>}

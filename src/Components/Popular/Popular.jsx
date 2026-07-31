@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 import './popular.css'
 import { ShopContext } from '../../Context/ShopContext'
-import Item from '../Item/Item'
+import Item from '../Item/item'
 
 const Popular = () => {
     const { all_product, loading } = useContext(ShopContext);

@@ -189,7 +189,18 @@ const AdminProducts = () => {
         method: 'DELETE',
         headers: authHeader,
       });
-      if (!res.ok) throw new Error('Failed to delete product');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Failed to delete product');
+
+      // Products that have already been purchased can't be hard-deleted —
+      // the backend hides them instead so existing orders still resolve them.
+      if (data.softDeleted) {
+        window.alert(
+          data.message ||
+            'This product has been purchased before, so it was hidden from the store instead of being permanently deleted.'
+        );
+      }
+
       fetchProducts();
     } catch (err) {
       setError(err.message);

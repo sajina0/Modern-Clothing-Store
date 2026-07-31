@@ -57,6 +57,36 @@
   cursor: not-allowed;
 }
 
+.address-field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.address-field-wrapper input {
+  padding: 12px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-size: 14px;
+  outline-color: #ff4141;
+}
+
+.map-pick-btn {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px solid #ff4141;
+  background: #fff5f5;
+  color: #d0342c;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-pick-btn:hover {
+  background: #ffe9e9;
+}
+
 .loginsignup-error {
   color: #c0392b;
   font-size: 13px;
