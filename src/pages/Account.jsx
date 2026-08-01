@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import './Account.css';
+import './account.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 

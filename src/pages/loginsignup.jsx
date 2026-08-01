@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useShop } from '../Context/ShopContext';
 import MapAddressPicker from '../Components/MapAddressPicker/MapAddressPicker';
-import './LoginSignup.css';
+import './loginsignup.css';
 
 // Make sure this line is correct
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
